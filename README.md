@@ -1,266 +1,68 @@
 # Orshot CLI
 
-A command-line interface for [Orshot](https://orshot.com) - AI powered visual content generation platform. Generate images, pdfs and videos from [your templates](https://orshot.com/templates) directly from your terminal
+Render your [Orshot](https://orshot.com) templates to images, PDFs and videos from the terminal or a coding agent, read the docs live, and add the render call to your app.
 
-## Installation
+[![npm](https://img.shields.io/npm/v/orshot-cli)](https://www.npmjs.com/package/orshot-cli)
+
+## Install
 
 ```bash
-npm install -g orshot-cli
+npm install -g orshot-cli      # or run it without installing: npx orshot-cli <command>
 ```
 
-## Quick Start
+Needs Node.js 20 or newer.
 
-1. **Login with your API key:**
-
-   ```bash
-   orshot auth login <your-api-key>
-   ```
-
-2. **List available templates:**
-
-   ```bash
-   orshot templates library
-   orshot templates studio
-   ```
-
-3. **Generate an image:**
-   ```bash
-   orshot generate library <template-id>
-   orshot generate studio <template-id>
-   ```
-
-## Commands
-
-### Authentication
-
-#### `orshot auth login [api-key]`
-
-Log in with your Orshot API key. If no key is provided, you'll be prompted to enter it securely.
-
-**Options:**
-
-- `-d, --domain <domain>` - API domain (default: https://api.orshot.com)
-
-**Examples:**
+## Sign in
 
 ```bash
-orshot auth login your-api-key-here
-orshot auth login  # Will prompt for API key
+orshot login                   # in your browser; adds your workspaces and `orshot tools`
+export ORSHOT_API_KEY=...      # or an API key, for agents, CI and servers
 ```
 
-#### `orshot auth logout`
+An API key (`ORSHOT_API_KEY`, `--api-key` or `orshot login --with-key`) wins over a browser sign-in. `orshot whoami` shows which one is in use.
 
-Log out and clear stored credentials.
-
-#### `orshot auth whoami`
-
-Show current user information and authentication status.
-
-### Templates
-
-#### `orshot templates library`
-
-List your library templates.
-
-**Options:**
-
-- `-l, --limit <number>` - Limit number of results (default: 20)
-- `-j, --json` - Output as JSON
-
-#### `orshot templates studio`
-
-List your studio templates.
-
-**Options:**
-
-- `-l, --limit <number>` - Limit number of results (default: 20)
-- `-j, --json` - Output as JSON
-
-#### `orshot templates modifications <template-id>`
-
-Show available modifications for a template.
-
-**Options:**
-
-- `-t, --type <type>` - Template type: library or studio (default: library)
-- `-j, --json` - Output as JSON
-
-**Examples:**
+## Render
 
 ```bash
-orshot templates modifications abc123
-orshot templates modifications def456 --type studio
+orshot templates list
+orshot templates fields 1234                       # the values a template takes
+orshot render 1234 -m title="Summer sale" --out card.png
+orshot render 1234 --format pdf --out ./renders/   # a folder works too
+orshot render 1234 --format mp4 --out promo.mp4    # videos run as a job; the CLI waits
 ```
 
-### Generate Images
+A render is never retried by the CLI, so it is never billed twice.
 
-#### `orshot generate library <template-id>`
-
-Generate an image from a library template.
-
-**Options:**
-
-- `-m, --modification <key=value>` - Template modifications (can be used multiple times)
-- `-f, --format <format>` - Output format: png, jpg, jpeg, webp, pdf (default: png)
-- `-t, --type <type>` - Response type: base64, binary, url (default: base64)
-- `-o, --output <filename>` - Output filename
-- `-i, --interactive` - Interactive mode to set modifications
-- `-j, --json` - Output response as JSON
-
-**Examples:**
+## Add Orshot to your app
 
 ```bash
-# Basic generation
-orshot generate library abc123
-
-# With modifications
-orshot generate library abc123 -m title="Hello World" -m color="blue"
-
-# Interactive mode
-orshot generate library abc123 --interactive
-
-# Custom output
-orshot generate library abc123 -o my-image.png -f png
-
-# Get URL instead of downloading
-orshot generate library abc123 -t url
+orshot init --template 1234    # writes a typed render helper with the template's fields
 ```
 
-#### `orshot generate studio <template-id>`
+It writes TypeScript, JavaScript or Python for the app in the current folder, or prints a curl call for other languages.
 
-Generate an image, PDF, or video from a studio template.
+## For coding agents
 
-**Options:**
+- Every command prints JSON when it isn't run in a terminal (or with `--json`). Errors go to stderr with a code, the next step and a fixed exit code.
+- `orshot context` prints a short brief: the account, the workspace and the commands to use.
+- `orshot commands` lists every command and flag as JSON.
+- `orshot docs search <words>` and `orshot docs <page>` read the docs live from orshot.com, never a copy.
+- `orshot agent setup` adds the Orshot MCP server and agent skills to Claude Code and Cursor.
 
-- `-m, --modification <key=value>` - Template modifications (can be used multiple times)
-- `-f, --format <format>` - Output format: png, jpg, webp, pdf, mp4, webm, gif (default: png)
-- `-t, --type <type>` - Response type: base64, binary, url (default: base64)
-- `-o, --output <filename>` - Output filename
-- `-s, --scale <number>` - Scale factor (e.g. 2 for 2x size)
-- `-p, --pages <numbers...>` - Specific pages to render (e.g. 1 3)
-- `--dpi <number>` - DPI for PDF output
-- `--quality <number>` - Quality (1-100) for JPG/WebP/Video
-- `--video-loop` - Loop video output
-- `--video-muted` - Mute video audio
-- `--video-trim-start <seconds>` - Video start time in seconds
-- `--video-trim-end <seconds>` - Video end time in seconds
-- `--webhook <url>` - Webhook URL for async notification
-- `-i, --interactive` - Interactive mode to set modifications
-- `-j, --json` - Output response as JSON
+## Coming from 2.x
 
-**Examples:**
+Your saved key and the old commands (`orshot generate studio`, `orshot auth login`, `orshot templates studio`) keep working and print their new form.
+
+## Docs
+
+Every command and flag: https://orshot.com/docs/cli
+
+## Source
+
+This repository is published from Orshot's main codebase on each release, so pull requests here are copied over by hand. Issues and ideas are welcome. Full docs: https://orshot.com/docs/cli
 
 ```bash
-# Basic generation
-orshot generate studio def456
-
-# With modifications
-orshot generate studio def456 -m name="John Doe" -m title="CEO"
-
-# Generate Video (MP4)
-orshot generate studio video-template-id -f mp4 --video-loop
-
-# Generate Multi-page PDF
-orshot generate studio pdf-template-id -f pdf --pages 1 2 3 --dpi 300
-
-# Generate 2x Scaled Image
-orshot generate studio img-template-id -s 2
-
-# Async generation via Webhook
-orshot generate studio heavy-template -f mp4 --webhook https://mysite.com/hook
+npm install
+npm test
+npm run build   # dist/orshot.js
 ```
-
-# Interactive mode
-
-orshot generate studio def456 --interactive
-
-# Custom output
-
-orshot generate studio def456 -o my-studio-image.png -f png
-
-````
-
-## Configuration
-
-The CLI stores your configuration in your system's config directory:
-
-- **macOS:** `~/Library/Preferences/orshot-cli/config.json`
-- **Linux:** `~/.config/orshot-cli/config.json`
-- **Windows:** `%APPDATA%/orshot-cli/config.json`
-
-## API Key
-
-Get your API key from Orshot Workspace > Settings > API Key [here](https://orshot.com/signup).
-
-## Output Formats
-
-- **PNG** - Best for images with transparency
-- **JPG/JPEG** - Best for photos and images without transparency
-- **WebP** - Modern format with good compression
-- **PDF** - For documents and print-ready files
-
-## Response Types
-
-- **base64** - Image data as base64 string (default)
-- **binary** - Raw binary data
-- **url** - Returns a URL to the generated image
-
-## Examples
-
-### Complete Workflow Example
-
-```bash
-# Login
-orshot auth login your-api-key
-
-# Check authentication
-orshot auth whoami
-
-# List library templates
-orshot templates library
-
-# Check available modifications for a template
-orshot templates modifications template-123
-
-# Generate image with modifications
-orshot generate library template-123 \\
-  -m title="My Custom Title" \\
-  -m background_color="#ff0000" \\
-  -o custom-image.png
-
-# Generate from studio template interactively
-orshot generate studio studio-456 --interactive
-````
-
-### Batch Processing
-
-```bash
-# Generate multiple variations
-orshot generate library template-123 -m title="Version 1" -o v1.png
-orshot generate library template-123 -m title="Version 2" -o v2.png
-orshot generate library template-123 -m title="Version 3" -o v3.png
-```
-
-## Error Handling
-
-The CLI provides detailed error messages and suggestions:
-
-```bash
-❌ Login failed: Invalid API key. Please check your credentials.
-
-❌ Failed to generate image: Template not found.
-💡 Make sure the template ID is correct and you have access to it
-
-❌ Not authenticated. Please run:
-   orshot auth login <your-api-key>
-```
-
-## Support
-
-- **Documentation:** [https://orshot.com/docs](https://orshot.com/docs)
-- **API Reference:** [https://orshot.com/docs/api-reference](https://orshot.com/docs/api-reference)
-- **Support:** [hi@orshot.com](mailto:hi@orshot.com)
-
-## License
-
-MIT License - see [LICENSE](LICENSE) file for details.

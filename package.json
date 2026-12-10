@@ -1,60 +1,48 @@
 {
   "name": "orshot-cli",
-  "version": "2.0.0",
-  "description": "CLI tool for Orshot - Automated Visual Content Generation",
+  "version": "3.0.0",
+  "description": "Orshot CLI: generate images, PDFs and videos from your templates with the Orshot API, from the terminal or a coding agent.",
   "keywords": [
     "orshot",
-    "image generation",
-    "pdf generation",
     "cli",
-    "automated image generation"
+    "image generation api",
+    "pdf generation api",
+    "video generation api",
+    "templates",
+    "automation",
+    "mcp",
+    "agent"
   ],
-  "author": {
-    "name": "Rishi Mohan",
-    "email": "iamrishi.ms@gmail.com"
-  },
+  "homepage": "https://orshot.com/docs/cli",
+  "author": "Rishi Mohan",
   "license": "MIT",
-  "homepage": "https://orshot.com",
+  "type": "module",
+  "bin": {
+    "orshot": "dist/orshot.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node bin/dev.js",
+    "test": "node --test \"src/**/*.test.mjs\" \"kit/src/**/*.test.mjs\"",
+    "prepublishOnly": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "@cli/kit": "file:./kit",
+    "esbuild": "0.27.3"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/rishimohan/orshot-cli.git"
   },
-  "engines": {
-    "node": ">=18.0.0"
-  },
-  "bin": {
-    "orshot": "bin/orshot.js"
-  },
-  "main": "src/index.js",
-  "scripts": {
-    "dev": "node bin/orshot.js",
-    "build": "echo 'No build step needed'",
-    "test": "node examples/usage.js",
-    "lint": "eslint src/ bin/ examples/",
-    "lintfix": "eslint src/ bin/ examples/ --fix",
-    "example": "node examples/usage.js",
-    "prepublishOnly": "npm run lint"
-  },
-  "dependencies": {
-    "commander": "^11.1.0",
-    "axios": "^1.6.0",
-    "chalk": "^4.1.2",
-    "inquirer": "^8.2.6",
-    "ora": "^5.4.1",
-    "conf": "^10.2.0",
-    "fs-extra": "^11.1.1",
-    "path": "^0.12.7"
-  },
-  "devDependencies": {
-    "eslint": "^8.57.0",
-    "prettier": "^3.0.0"
-  },
-  "files": [
-    "bin/",
-    "src/",
-    "examples/",
-    "README.md",
-    "LICENSE",
-    "CHANGELOG.md"
-  ]
+  "bugs": {
+    "url": "https://github.com/rishimohan/orshot-cli/issues"
+  }
 }
